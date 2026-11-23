@@ -17,7 +17,7 @@
                     <flux:text>Review unpaid bills before starting a service action. Balances shown here are bill-specific.</flux:text>
                     <flux:button :href="route('provider.service.index')">Disconnection &amp; Reconnection</flux:button>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-3">
+                <div data-mobile-kpis class="grid gap-4 sm:grid-cols-3">
                     <flux:card><flux:text>Outstanding balance</flux:text><flux:heading class="tabular-nums" level="2">₱{{ bcadd((string) $outstanding, '0', 2) }}</flux:heading></flux:card>
                     <flux:card><flux:text>Unpaid bills</flux:text><flux:heading class="tabular-nums" level="2">{{ $billCount }}</flux:heading></flux:card>
                     <flux:card><flux:text>Overdue bills</flux:text><flux:heading class="tabular-nums" level="2">{{ $overdueBillCount }}</flux:heading></flux:card>
@@ -49,24 +49,24 @@
             @if ($section === 'balances')
                 <flux:heading level="2">Bills requiring attention</flux:heading>
                 <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-                    <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
-                        <thead class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white"><tr><th scope="col" class="px-4 py-3">Name</th><th scope="col" class="px-4 py-3">Account</th><th scope="col" class="px-4 py-3">Meter</th><th scope="col" class="px-4 py-3">Bill</th><th scope="col" class="px-4 py-3">Due date</th><th scope="col" class="px-4 py-3 text-right">Remaining</th><th scope="col" class="px-4 py-3">Penalty</th><th scope="col" class="px-4 py-3">Status</th></tr></thead>
-                        <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                    <table data-mobile-records role="table" class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
+                        <thead role="rowgroup" class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white"><tr role="row"><th role="columnheader" scope="col" class="px-4 py-3">Name</th><th role="columnheader" scope="col" class="px-4 py-3">Account</th><th role="columnheader" scope="col" class="px-4 py-3">Meter</th><th role="columnheader" scope="col" class="px-4 py-3">Bill</th><th role="columnheader" scope="col" class="px-4 py-3">Due date</th><th role="columnheader" scope="col" class="px-4 py-3 text-right">Remaining</th><th role="columnheader" scope="col" class="px-4 py-3">Penalty</th><th role="columnheader" scope="col" class="px-4 py-3">Status</th></tr></thead>
+                        <tbody role="rowgroup" class="divide-y divide-zinc-200 dark:divide-zinc-700">
                             @forelse ($bills as $bill)
                                 @php($paymentStatus = $bill->paymentStatus())
                                 @php($statusColor = match ($paymentStatus) { 'Overdue' => 'red', 'Partially Paid' => 'yellow', 'Unpaid' => 'zinc', default => 'zinc' })
-                                <tr>
-                                    <td class="px-4 py-3 font-medium">{{ $bill->consumer->name }}</td>
-                                    <td class="px-4 py-3">{{ $bill->consumer->account_number }}</td>
-                                    <td class="px-4 py-3">{{ $bill->connection?->meter_number ?? '-' }}</td>
-                                    <td class="px-4 py-3"><a href="{{ route('bills.print', $bill) }}" data-document-preview class="font-medium text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-brand-aqua">{{ $bill->number }}</a></td>
-                                    <td class="px-4 py-3">{{ $bill->due_at->format('M d, Y') }}</td>
-                                    <td class="px-4 py-3 text-right font-medium tabular-nums">₱{{ $bill->balance() }}</td>
-                                    <td class="px-4 py-3"><span class="tabular-nums">₱{{ $bill->late_fee }}</span>@if (!$bill->late_fee_applied_at && bccomp($lateFee, '0', 2) > 0 && $bill->due_at->copy()->addDays($graceDays)->isBefore(today()))<form class="mt-2" method="POST" action="{{ route('provider.bills.penalty', $bill) }}">@csrf<flux:button type="submit">{{ __('Apply eligible penalty') }}</flux:button></form>@endif</td>
-                                    <td class="px-4 py-3"><flux:badge :color="$statusColor">{{ $paymentStatus }}</flux:badge></td>
+                                <tr role="row">
+                                    <td role="cell" data-card-field="identity" class="px-4 py-3 font-medium"><span class="mobile-field-label" aria-hidden="true">{{ __('Name') }}</span>{{ $bill->consumer->name }}</td>
+                                    <td role="cell" data-card-field="full" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Account') }}</span>{{ $bill->consumer->account_number }}</td>
+                                    <td role="cell" data-card-field="short" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Meter') }}</span>{{ $bill->connection?->meter_number ?? '-' }}</td>
+                                    <td role="cell" data-card-field="full" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Bill') }}</span><a href="{{ route('bills.print', $bill) }}" data-document-preview class="font-medium text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-brand-aqua">{{ $bill->number }}</a></td>
+                                    <td role="cell" data-card-field="short" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Due date') }}</span>{{ $bill->due_at->format('M d, Y') }}</td>
+                                    <td role="cell" data-card-field="short" class="px-4 py-3 text-right font-medium tabular-nums"><span class="mobile-field-label" aria-hidden="true">{{ __('Remaining') }}</span>₱{{ $bill->balance() }}</td>
+                                    <td role="cell" data-card-field="full" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Penalty') }}</span><span class="tabular-nums">₱{{ $bill->late_fee }}</span>@if (!$bill->late_fee_applied_at && bccomp($lateFee, '0', 2) > 0 && $bill->due_at->copy()->addDays($graceDays)->isBefore(today()))<form class="mt-2" method="POST" action="{{ route('provider.bills.penalty', $bill) }}">@csrf<flux:button type="submit">{{ __('Apply eligible penalty') }}</flux:button></form>@endif</td>
+                                    <td role="cell" data-card-field="status" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Status') }}</span><flux:badge :color="$statusColor">{{ $paymentStatus }}</flux:badge></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="8" class="px-4 py-8 text-center">No bills match these filters.</td></tr>
+                                <tr data-card-empty role="row"><td role="cell" colspan="8" class="px-4 py-8 text-center">No bills match these filters.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

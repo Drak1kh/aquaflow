@@ -27,7 +27,7 @@
     </dl>
     @if($payment->status === 'rejected')<flux:text>Reason: {{ $payment->remarks }}</flux:text>@endif
     <div class="flex flex-wrap gap-3">
-        @if($payment->proof_path)<flux:button :href="route('portal.payments.proof', $payment)">View submitted proof</flux:button>@endif
+        @if($payment->proof_path)<flux:button :href="route('portal.payments.proof', $payment)" data-document-preview="attachment" :data-document-type="match (strtolower(pathinfo($payment->proof_path, PATHINFO_EXTENSION))) { 'pdf' => 'pdf', 'jpg', 'jpeg', 'png' => 'image', default => 'unknown' }">View submitted proof</flux:button>@endif
         @if($payment->status === 'verified')<flux:button :href="route('payments.print', $payment)" data-document-preview>View payment receipt</flux:button>@endif
     </div>
 </flux:card>

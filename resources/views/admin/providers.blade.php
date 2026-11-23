@@ -26,24 +26,24 @@
         </form>
 
         <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-            <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
-                <thead class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white">
-                    <tr>
-                        <th scope="col" class="px-5 py-3">{{ __('Provider') }}</th>
-                        <th scope="col" class="px-5 py-3">{{ __('Consumers') }}</th>
-                        <th scope="col" class="px-5 py-3">{{ __('Staff') }}</th>
-                        <th scope="col" class="px-5 py-3">{{ __('Status') }}</th>
-                        <th scope="col" class="px-5 py-3">{{ __('Action') }}</th>
+            <table data-mobile-records role="table" class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
+                <thead role="rowgroup" class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white">
+                    <tr role="row">
+                        <th role="columnheader" scope="col" class="px-5 py-3">{{ __('Provider') }}</th>
+                        <th role="columnheader" scope="col" class="px-5 py-3">{{ __('Consumers') }}</th>
+                        <th role="columnheader" scope="col" class="px-5 py-3">{{ __('Staff') }}</th>
+                        <th role="columnheader" scope="col" class="px-5 py-3">{{ __('Status') }}</th>
+                        <th role="columnheader" scope="col" class="px-5 py-3">{{ __('Action') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <tbody role="rowgroup" class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @forelse ($providers as $provider)
-                        <tr>
-                            <td class="px-5 py-4"><div class="font-medium">{{ $provider->name }}</div><div class="text-zinc-500">{{ $provider->code }}</div></td>
-                            <td class="px-5 py-4 tabular-nums">{{ $provider->consumers_count }}</td>
-                            <td class="px-5 py-4 tabular-nums">{{ $provider->users_count }}</td>
-                            <td class="px-5 py-4"><flux:badge :color="$provider->is_active ? 'green' : 'zinc'">{{ $provider->is_active ? __('Active') : __('Inactive') }}</flux:badge></td>
-                            <td class="px-5 py-4">
+                        <tr role="row">
+                            <td role="cell" data-card-field="identity" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Provider') }}</span><div class="font-medium">{{ $provider->name }}</div><div class="text-zinc-500">{{ $provider->code }}</div></td>
+                            <td role="cell" data-card-field="short" class="px-5 py-4 tabular-nums"><span class="mobile-field-label" aria-hidden="true">{{ __('Consumers') }}</span>{{ $provider->consumers_count }}</td>
+                            <td role="cell" data-card-field="short" class="px-5 py-4 tabular-nums"><span class="mobile-field-label" aria-hidden="true">{{ __('Staff') }}</span>{{ $provider->users_count }}</td>
+                            <td role="cell" data-card-field="status" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Status') }}</span><flux:badge :color="$provider->is_active ? 'green' : 'zinc'">{{ $provider->is_active ? __('Active') : __('Inactive') }}</flux:badge></td>
+                            <td role="cell" data-card-field="actions" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Action') }}</span>
                                 <flux:dropdown position="bottom" align="end">
                                     <flux:button icon="ellipsis-vertical" variant="ghost" aria-label="{{ __('Provider actions') }}" />
                                     <flux:menu>
@@ -61,7 +61,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-5 py-10 text-center text-zinc-600 dark:text-zinc-300">{{ __('No providers found. Register one to start provider operations.') }}</td></tr>
+                        <tr data-card-empty role="row"><td role="cell" colspan="5" class="px-5 py-10 text-center text-zinc-600 dark:text-zinc-300">{{ __('No providers found. Register one to start provider operations.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

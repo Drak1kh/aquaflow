@@ -264,7 +264,7 @@ test('locked readings and ineligible service actions are explained instead of of
         ->assertSee('Two outstanding billing months are required before disconnection.')
         ->assertSee('aria-label="Service actions"', false)
         ->assertSee('View bills')
-        ->assertDontSee('<th scope="col" class="px-4 py-3">Account bills</th>', false);
+        ->assertDontSee('<th role="columnheader" scope="col" class="px-4 py-3">Account bills</th>', false);
 });
 
 test('meter reading history presents its readings in a table', function () {
@@ -427,7 +427,7 @@ test('service records render in connection and history tables', function () {
 
     $response
         ->assertOk()
-        ->assertSee('<th scope="col" class="px-4 py-3 text-right">Account-wide balance</th>', false)
+        ->assertSee('<th role="columnheader" scope="col" class="px-4 py-3 text-right">Account-wide balance</th>', false)
         ->assertSee('Disconnection Needed')
         ->assertSee('aria-label="Service actions"', false)
         ->assertSee('Disconnect')
@@ -437,7 +437,7 @@ test('service records render in connection and history tables', function () {
         ->assertDontSee('Reason / notice details')
         ->assertSee('disconnect-'.$connection->id, false)
         ->assertSee('Service history')
-        ->assertSee('<th scope="col" class="px-4 py-3">Recorded</th>', false);
+        ->assertSee('<th role="columnheader" scope="col" class="px-4 py-3">Recorded</th>', false);
 
     expect(substr_count($response->getContent(), '<table'))->toBe(2);
 });

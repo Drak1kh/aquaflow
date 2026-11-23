@@ -6,7 +6,7 @@
             </x-slot:actions>
         </x-page-header>
 
-        <div class="grid gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 sm:grid-cols-2 xl:grid-cols-4 dark:border-zinc-700 dark:bg-zinc-700">
+        <div data-mobile-kpis class="grid gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 sm:grid-cols-2 xl:grid-cols-4 dark:border-zinc-700 dark:bg-zinc-700">
             @foreach ([
                 [__('Providers'), $providers, __(':count active', ['count' => $activeProviders])],
                 [__('Consumers'), $consumers, __('Registered accounts')],

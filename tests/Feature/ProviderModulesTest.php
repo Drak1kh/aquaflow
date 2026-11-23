@@ -187,15 +187,15 @@ test('outstanding balances put filters below KPIs and use a colour-coded bill ta
 
     expect(strpos($content, 'Outstanding balance'))->toBeLessThan(strpos($content, 'Consumer name or account'));
     expect(file_get_contents(resource_path('views/provider/summary.blade.php')))
-        ->toContain('<table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">')
-        ->toContain('<th scope="col" class="px-4 py-3">Name</th>')
-        ->toContain('<th scope="col" class="px-4 py-3">Status</th>')
-        ->toContain('<th scope="col" class="px-4 py-3">Penalty</th>')
+        ->toContain('<table data-mobile-records role="table" class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3">Name</th>')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3">Status</th>')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3">Penalty</th>')
         ->not->toContain('$bill->payments')
-        ->toContain('<th scope="col" class="px-4 py-3">Account</th>')
-        ->toContain('<th scope="col" class="px-4 py-3">Meter</th>')
-        ->toContain('<th scope="col" class="px-4 py-3">Due date</th>')
-        ->toContain('<th scope="col" class="px-4 py-3 text-right">Remaining</th>')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3">Account</th>')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3">Meter</th>')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3">Due date</th>')
+        ->toContain('<th role="columnheader" scope="col" class="px-4 py-3 text-right">Remaining</th>')
         ->toContain("'Overdue' => 'red'")
         ->toContain("'Partially Paid' => 'yellow'")
         ->toContain("'Unpaid' => 'zinc'");

@@ -18,13 +18,13 @@
                     @endcan
                 </div>
                 <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-                    <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
-                        <thead class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white"><tr><th scope="col" class="px-4 py-3">{{ __('Connection') }}</th><th scope="col" class="px-4 py-3">{{ __('Consumer') }}</th><th scope="col" class="px-4 py-3">{{ __('Meter') }}</th><th scope="col" class="px-4 py-3">{{ __('Status') }}</th></tr></thead>
-                        <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                    <table data-mobile-records role="table" class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
+                        <thead role="rowgroup" class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white"><tr role="row"><th role="columnheader" scope="col" class="px-4 py-3">{{ __('Connection') }}</th><th role="columnheader" scope="col" class="px-4 py-3">{{ __('Consumer') }}</th><th role="columnheader" scope="col" class="px-4 py-3">{{ __('Meter') }}</th><th role="columnheader" scope="col" class="px-4 py-3">{{ __('Status') }}</th></tr></thead>
+                        <tbody role="rowgroup" class="divide-y divide-zinc-200 dark:divide-zinc-700">
                             @forelse ($connections as $connection)
-                                <tr><td class="px-4 py-3">{{ $connection->number }}</td><td class="px-4 py-3">{{ $connection->consumer->name }}</td><td class="px-4 py-3">{{ $connection->meter_number }}</td><td class="px-4 py-3">{{ ucfirst($connection->status) }}</td></tr>
+                                <tr role="row"><td role="cell" data-card-field="identity" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Connection') }}</span>{{ $connection->number }}</td><td role="cell" data-card-field="full" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Consumer') }}</span>{{ $connection->consumer->name }}</td><td role="cell" data-card-field="short" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Meter') }}</span>{{ $connection->meter_number }}</td><td role="cell" data-card-field="status" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Status') }}</span>{{ ucfirst($connection->status) }}</td></tr>
                             @empty
-                                <tr><td colspan="4" class="px-4 py-8 text-center">{{ __('No connections yet.') }}</td></tr>
+                                <tr data-card-empty role="row"><td role="cell" colspan="4" class="px-4 py-8 text-center">{{ __('No connections yet.') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>

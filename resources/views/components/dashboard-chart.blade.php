@@ -129,12 +129,12 @@
     <details class="group">
         <summary class="cursor-pointer rounded-sm text-sm font-medium text-brand-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-aqua dark:text-brand-mist">{{ __('View monthly values') }}</summary>
         <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-left text-sm tabular-nums">
+            <table data-mobile-records role="table" class="w-full text-left text-sm tabular-nums">
                 <caption class="sr-only">{{ $title }} · {{ $unit }}</caption>
-                <thead><tr class="border-b border-zinc-200 dark:border-zinc-700"><th scope="col" class="py-2 pe-4">{{ __('Month') }}</th>@foreach ($series as $label)<th scope="col" class="px-2 py-2 text-right">{{ $label }} ({{ $unit }})</th>@endforeach</tr></thead>
-                <tbody>
+                <thead role="rowgroup"><tr role="row" class="border-b border-zinc-200 dark:border-zinc-700"><th role="columnheader" scope="col" class="py-2 pe-4">{{ __('Month') }}</th>@foreach ($series as $label)<th role="columnheader" scope="col" class="px-2 py-2 text-right">{{ $label }} ({{ $unit }})</th>@endforeach</tr></thead>
+                <tbody role="rowgroup">
                     @foreach ($data as $row)
-                        <tr class="border-b border-zinc-100 dark:border-zinc-800"><th scope="row" class="py-2 pe-4 font-normal">{{ $row['month'] }}</th>@foreach ($series as $field => $label)<td class="px-2 py-2 text-right">{{ number_format((float) $row[$field], $precision) }}</td>@endforeach</tr>
+                        <tr role="row" class="border-b border-zinc-100 dark:border-zinc-800"><th role="rowheader" data-card-field="identity" scope="row" class="py-2 pe-4 font-normal"><span class="mobile-field-label" aria-hidden="true">{{ __('Month') }}</span>{{ $row['month'] }}</th>@foreach ($series as $field => $label)<td role="cell" data-card-field="full" class="px-2 py-2 text-right"><span class="mobile-field-label" aria-hidden="true">{{ $label }} ({{ $unit }})</span>{{ number_format((float) $row[$field], $precision) }}</td>@endforeach</tr>
                     @endforeach
                 </tbody>
             </table>

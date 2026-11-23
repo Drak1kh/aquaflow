@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Consumer;
 
+use App\Actions\AttachmentResponse;
 use App\Actions\DashboardTrends;
 use App\Http\Controllers\Controller;
 use App\Models\Bill;
@@ -13,8 +14,8 @@ use App\Models\ServiceEvent;
 use App\Models\SupportTicket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -62,7 +63,20 @@ class PortalController extends Controller
                 ->when($request->filled('connection'), fn ($q) => $q->where('connection_id', $request->integer('connection')))->latest('id')->paginate(10, ['*'], 'events_page')->withQueryString();
         } elseif ($section === 'bills') {
             Gate::authorize('billing.view');
-            $data['bills'] = Bill::with('allocations')->where('consumer_id', $consumer->id)->latest('period_month')->latest('id')->paginate(20)->withQueryString();
+            $pendingPayments = Payment::where('consumer_id', $consumer->id)->where('water_provider_id', $consumer->water_provider_id)->where('status', 'pending');
+            // Items are authoritative; legacy anchors apply only when a payment has no items.
+            $pendingBillIds = DB::table('payment_bill_items')->whereIn('payment_id', (clone $pendingPayments)->select('id'))->where('amount', '>', 0)->select('bill_id')
+                ->union((clone $pendingPayments)->whereDoesntHave('items')->select('bill_id')->toBase());
+            $balance = 'total - (select coalesce(sum(amount), 0) from payment_allocations where bill_id = bills.id)';
+            $bills = Bill::where('consumer_id', $consumer->id)->where('water_provider_id', $consumer->water_provider_id)->select('bills.*')
+                ->selectRaw('round('.$balance.', 2) as remaining_balance')
+                ->selectRaw('case when bills.id in ('.$pendingBillIds->toSql().') then 1 else 0 end as has_pending_payment', $pendingBillIds->getBindings());
+            $data['billSummary'] = DB::query()->fromSub((clone $bills)->toBase(), 'consumer_bills')->where('status', '!=', 'void')
+                ->selectRaw('coalesce(sum(remaining_balance), 0) as outstanding')
+                ->selectRaw('coalesce(sum(case when remaining_balance > 0 and has_pending_payment = 1 then 1 else 0 end), 0) as pending_count')
+                ->selectRaw('coalesce(sum(case when remaining_balance > 0 and has_pending_payment = 0 then 1 else 0 end), 0) as unpaid_count')
+                ->selectRaw('coalesce(sum(case when remaining_balance <= 0 then 1 else 0 end), 0) as paid_count')->first();
+            $data['bills'] = $bills->with('allocations')->latest('period_month')->latest('id')->paginate(20)->withQueryString();
         } elseif ($section === 'payments') {
             Gate::authorize('payments.view');
             $request->validate(['status' => ['nullable', Rule::in(['pending', 'verified', 'rejected'])], 'bill' => ['nullable', 'integer']]);
@@ -120,6 +134,6 @@ class PortalController extends Controller
     {
         abort_unless($payment->consumer_id === $request->user()->consumer_id && $payment->proof_path, 404);
 
-        return Storage::disk('local')->download($payment->proof_path);
+        return AttachmentResponse::make($request, $payment->proof_path);
     }
 }

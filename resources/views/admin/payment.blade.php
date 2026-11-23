@@ -7,7 +7,7 @@
             @endforeach
         </dl>
         @if ($payment->proof_path)
-            <flux:button :href="route('admin.payments.proof', $payment)">{{ __('Download proof of payment') }}</flux:button>
+            <flux:button :href="route('admin.payments.proof', $payment)" data-document-preview="attachment" :data-document-type="match (strtolower(pathinfo($payment->proof_path, PATHINFO_EXTENSION))) { 'pdf' => 'pdf', 'jpg', 'jpeg', 'png' => 'image', default => 'unknown' }">{{ __('View proof of payment') }}</flux:button>
         @endif
         <section><flux:heading level="2" size="lg">{{ __('Verification and audit history') }}</flux:heading>
             <div class="mt-3 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-700 dark:border-zinc-700 dark:bg-zinc-900">

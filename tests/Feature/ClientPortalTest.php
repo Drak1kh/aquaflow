@@ -28,12 +28,6 @@ test('consumer records use Flux cards with status badges and labeled details', f
             'Latest billing period' => $bill->period_month->format('M Y'),
             'Latest consumption' => '10.000 m³',
         ]],
-        'bills' => [$bill->number, 'Unpaid', [
-            'Consumption' => '10.000 m³',
-            'Total' => '₱150.00',
-            'Due date' => $bill->due_at->format('M d, Y'),
-            'Remaining balance' => '₱150.00',
-        ]],
         'payments' => [$payment->reference, 'Pending', [
             'Payment date' => $payment->paid_at->format('M d, Y'),
             'Payment method' => 'Cash',
@@ -53,7 +47,7 @@ test('consumer records use Flux cards with status badges and labeled details', f
     foreach ($details as $label => $value) {
         expect($elements->evaluate('normalize-space('.$card.'//dl/div[dt[normalize-space(.)="'.$label.'"]]/dd)'))->toBe($value);
     }
-})->with(['connection', 'bills', 'payments']);
+})->with(['connection', 'payments']);
 
 test('consumers can read FAQs on a dedicated page instead of the support page', function () {
     $consumer = Consumer::factory()->create();

@@ -59,21 +59,21 @@
         </form>
 
         <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-            <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
-                <thead class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white"><tr><th scope="col" class="px-5 py-3">{{ __('User') }}</th><th scope="col" class="px-5 py-3">{{ __('Role') }}</th><th scope="col" class="px-5 py-3">{{ __('Provider') }}</th><th scope="col" class="px-5 py-3">{{ __('Status') }}</th><th scope="col" class="px-5 py-3">{{ __('Actions') }}</th></tr></thead>
-                <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            <table data-mobile-records role="table" class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-700">
+                <thead role="rowgroup" class="bg-brand-surface text-brand-ink dark:bg-zinc-800 dark:text-white"><tr role="row"><th role="columnheader" scope="col" class="px-5 py-3">{{ __('User') }}</th><th role="columnheader" scope="col" class="px-5 py-3">{{ __('Role') }}</th><th role="columnheader" scope="col" class="px-5 py-3">{{ __('Provider') }}</th><th role="columnheader" scope="col" class="px-5 py-3">{{ __('Status') }}</th><th role="columnheader" scope="col" class="px-5 py-3">{{ __('Actions') }}</th></tr></thead>
+                <tbody role="rowgroup" class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @forelse ($users as $user)
-                        <tr>
-                            <td class="px-5 py-4">
+                        <tr role="row">
+                            <td role="cell" data-card-field="identity" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('User') }}</span>
                                 <a class="font-medium text-brand-primary hover:underline" href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a>
                                 <div class="text-zinc-500">{{ $user->email }}</div>
                             </td>
-                            <td class="px-5 py-4">{{ $user->role->label() }}</td>
-                            <td class="px-5 py-4">{{ $user->waterProvider?->name ?? '—' }}</td>
-                            <td class="px-5 py-4">
+                            <td role="cell" data-card-field="short" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Role') }}</span>{{ $user->role->label() }}</td>
+                            <td role="cell" data-card-field="full" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Provider') }}</span>{{ $user->waterProvider?->name ?? '—' }}</td>
+                            <td role="cell" data-card-field="status" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Status') }}</span>
                                 <flux:badge :color="$user->is_active ? 'green' : 'zinc'">{{ $user->is_active ? __('Active') : __('Inactive') }}</flux:badge>
                             </td>
-                            <td class="px-5 py-4">
+                            <td role="cell" data-card-field="actions" class="px-5 py-4"><span class="mobile-field-label" aria-hidden="true">{{ __('Actions') }}</span>
                                 <flux:dropdown position="bottom" align="end">
                                     <flux:button icon="ellipsis-vertical" variant="ghost" aria-label="{{ __('User actions') }}" />
                                     <flux:menu>
@@ -94,7 +94,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-5 py-10 text-center text-zinc-600 dark:text-zinc-300">{{ __('No users match these filters.') }}</td></tr>
+                        <tr data-card-empty role="row"><td role="cell" colspan="5" class="px-5 py-10 text-center text-zinc-600 dark:text-zinc-300">{{ __('No users match these filters.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

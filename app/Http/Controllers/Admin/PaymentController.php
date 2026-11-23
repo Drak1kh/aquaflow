@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\AttachmentResponse;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Payment;
 use App\Models\SupportTicket;
 use App\Models\WaterProvider;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -42,10 +42,10 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function proof(Payment $payment): StreamedResponse
+    public function proof(Request $request, Payment $payment): StreamedResponse
     {
         abort_if($payment->proof_path === null, 404);
 
-        return Storage::disk('local')->download($payment->proof_path);
+        return AttachmentResponse::make($request, $payment->proof_path);
     }
 }

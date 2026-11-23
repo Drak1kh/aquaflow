@@ -13,7 +13,6 @@
     @endforeach
     @if ($connection->latestReading)<div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Latest consumption</dt><dd class="mt-1 font-medium">{{ bcsub($connection->latestReading->current_reading, $connection->latestReading->previous_reading, 3) }} m³</dd></div>@endif
     </dl>
-    <flux:link :href="route('portal.section', ['section' => 'connection', 'connection' => $connection->id])">View this meter’s history</flux:link>
 </flux:card>
 @empty <flux:text>Your provider has not assigned a water connection yet.</flux:text> @endforelse
 {{ $connections->links() }}
@@ -22,11 +21,11 @@
 <form method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-end">
     @if(request('connection'))<input type="hidden" name="connection" value="{{ request('connection') }}">@endif
     <flux:input name="month" type="month" label="Billing month" :value="request('month')" />
-    <flux:button type="submit">Filter history</flux:button><flux:button :href="route('portal.section', 'connection')">Show all meters</flux:button>
+    <flux:button type="submit">Filter history</flux:button>
 </form>
-<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th scope="col" class="p-3">Meter</th><th scope="col" class="p-3">Period</th><th scope="col" class="p-3">Previous</th><th scope="col" class="p-3">Current</th><th scope="col" class="p-3">Consumption m³</th><th scope="col" class="p-3">Recorded</th></tr></thead><tbody>
-@forelse($readings as $reading)<tr><td class="p-3">{{ $reading->connection->meter_number }}</td><td class="p-3">{{ $reading->period_month->format('M Y') }}</td><td class="p-3">{{ $reading->previous_reading }}</td><td class="p-3">{{ $reading->current_reading }}</td><td class="p-3">{{ bcsub($reading->current_reading, $reading->previous_reading, 3) }}</td><td class="p-3">{{ $reading->created_at->format('M d, Y') }}</td></tr>
-@empty <tr><td colspan="6" class="p-4">No readings match this period.</td></tr> @endforelse
+<div class="overflow-x-auto"><table data-mobile-records role="table" class="w-full text-left text-sm"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" class="p-3">Meter</th><th role="columnheader" scope="col" class="p-3">Period</th><th role="columnheader" scope="col" class="p-3">Previous</th><th role="columnheader" scope="col" class="p-3">Current</th><th role="columnheader" scope="col" class="p-3">Consumption m³</th><th role="columnheader" scope="col" class="p-3">Recorded</th></tr></thead><tbody role="rowgroup">
+@forelse($readings as $reading)<tr role="row"><td role="cell" data-card-field="identity" class="p-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Meter') }}</span>{{ $reading->connection->meter_number }}</td><td role="cell" data-card-field="short" class="p-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Period') }}</span>{{ $reading->period_month->format('M Y') }}</td><td role="cell" data-card-field="short" class="p-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Previous (m³)') }}</span>{{ $reading->previous_reading }}</td><td role="cell" data-card-field="short" class="p-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Current (m³)') }}</span>{{ $reading->current_reading }}</td><td role="cell" data-card-field="full" class="p-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Consumption m³') }}</span>{{ bcsub($reading->current_reading, $reading->previous_reading, 3) }}</td><td role="cell" data-card-field="short" class="p-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Recorded') }}</span>{{ $reading->created_at->format('M d, Y') }}</td></tr>
+@empty <tr data-card-empty role="row"><td role="cell" colspan="6" class="p-4">No readings match this period.</td></tr> @endforelse
 </tbody></table></div>{{ $readings->links() }}
 </section>
 <section class="space-y-3"><flux:heading level="2" size="lg">Service and request history</flux:heading>

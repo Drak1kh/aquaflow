@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\AttachmentResponse;
 use App\Actions\AuditLogger;
 use App\Actions\PlatformSettings;
 use App\Actions\ProviderIdentifiers;
@@ -16,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -226,7 +226,7 @@ class MvpController extends Controller
         Gate::authorize('payments.view');
         abort_unless($payment->water_provider_id === $request->user()->water_provider_id && $payment->proof_path, 404);
 
-        return Storage::disk('local')->response($payment->proof_path);
+        return AttachmentResponse::make($request, $payment->proof_path, inlineByDefault: true);
     }
 
     private function authorizeDocument(Request $request, int $consumerId, int $providerId): void

@@ -36,7 +36,7 @@
             @endif
             <p class="mt-2 whitespace-pre-wrap leading-relaxed text-brand-ink dark:text-zinc-200">{{ $message->body }}</p>
             @if ($message->attachment_path)
-                <flux:link :href="route($admin ? 'admin.tickets.attachment' : ($provider ? 'provider.tickets.attachment' : 'portal.tickets.attachment'), $message)" class="mt-3 inline-flex items-center gap-1.5 text-sm underline">
+                <flux:link :href="route($admin ? 'admin.tickets.attachment' : ($provider ? 'provider.tickets.attachment' : 'portal.tickets.attachment'), $message)" data-document-preview="attachment" :data-document-type="match (strtolower(pathinfo($message->attachment_path, PATHINFO_EXTENSION))) { 'pdf' => 'pdf', 'jpg', 'jpeg', 'png' => 'image', default => 'unknown' }" :data-document-title="$message->attachment_name ?: __('Attachment preview')" class="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm underline">
                     <flux:icon.paper-clip class="size-4" />{{ $message->attachment_name ?: __('Download attachment') }}
                 </flux:link>
             @endif

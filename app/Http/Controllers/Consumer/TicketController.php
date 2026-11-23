@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Consumer;
 
 use App\Actions\AuditLogger;
+use App\Actions\AttachmentResponse;
 use App\Actions\CloseTicket;
 use App\Http\Controllers\Controller;
 use App\Models\SupportTicket;
@@ -10,7 +11,6 @@ use App\Models\TicketMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -69,7 +69,7 @@ class TicketController extends Controller
     {
         abort_if($message->internal || $message->supportTicket?->consumer_id !== $request->user()->consumer_id || $message->attachment_path === null, 404);
 
-        return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
+        return AttachmentResponse::make($request, $message->attachment_path, $message->attachment_name);
     }
 
     public function close(Request $request, SupportTicket $ticket, CloseTicket $closeTicket): RedirectResponse

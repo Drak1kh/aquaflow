@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Provider;
 
+use App\Actions\AttachmentResponse;
 use App\Actions\AuditLogger;
 use App\Actions\BillingService;
 use App\Actions\CloseTicket;
@@ -31,7 +32,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -547,7 +547,7 @@ class OperationsController extends Controller
         $this->scope($request, $message->supportTicket);
         abort_if($message->internal || $message->attachment_path === null, 404);
 
-        return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
+        return AttachmentResponse::make($request, $message->attachment_path, $message->attachment_name);
     }
 
     /** @param Consumer|Payment|SupportTicket $record */

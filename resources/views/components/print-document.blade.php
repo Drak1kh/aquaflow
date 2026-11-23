@@ -56,13 +56,22 @@
         button:focus-visible { outline: 2px solid #27272a; outline-offset: 3px; }
         body.embedded { background: #fff; }
         .embedded .document { width: 100%; max-width: none; margin: 0; border: 0; }
-        @media (max-width: 600px) {
+        @media screen and (max-width: 767px) {
+            body { font-size: 16px; line-height: 1.6; }
             .document { margin: 0; padding: 24px 18px; border: 0; }
+            .document-title { margin: 24px 0; }
+            .document-reference, .document-name, .document-note, .document-summary strong { overflow-wrap: anywhere; }
             .document-header { align-items: flex-start; flex-direction: column; gap: 16px; }
             .document-issuer { text-align: left; }
             .document-logo { width: 170px; }
             .document-columns { grid-template-columns: 1fr; gap: 20px; }
+            .document-columns > *, .document-facts > div > * { min-width: 0; }
+            .document-facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; padding: 6px 0; }
+            .document-facts dt, .document-facts dd { overflow-wrap: anywhere; }
+            .document-label, .document-reference, .document-issuer p, .document-summary p, .document-note { font-size: 14px; }
+            table { font-size: 14px; }
             th, td { padding: 9px 7px; }
+            .amount { white-space: normal; overflow-wrap: anywhere; }
             .document-summary { align-items: flex-start; flex-direction: column; padding: 16px; }
             .document-scroll-hint { display: block; margin-bottom: 8px; font-size: 12px; color: #52525b; }
         }

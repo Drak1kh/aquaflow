@@ -20,7 +20,7 @@
         </div>
 
         @isset($actions)
-            <div class="flex flex-wrap items-center gap-2">
+            <div data-page-header-actions class="flex flex-wrap items-center gap-2">
                 {{ $actions }}
             </div>
         @endisset

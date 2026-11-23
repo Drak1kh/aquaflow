@@ -5,72 +5,103 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class);
 
-test('document preview exposes separate accessible print and save actions', function () {
+test('document preview provides accessible original download print and close actions', function () {
     $view = (string) $this->blade('<x-document-preview />');
-
-    expect($view)->toContain('aria-label="Print document"')
-        ->toContain('aria-label="Save as PDF"');
+    expect($view)->toContain('aria-label="Print document"')->toContain('aria-label="Save as PDF"')
+        ->toContain('aria-label="Open original document"')->toContain('aria-label="Download attachment"')
+        ->toContain('aria-label="Close document preview"')->toContain('data-document-preview-toolbar');
+    $document = new DOMDocument;
+    @$document->loadHTML($view);
+    $elements = new DOMXPath($document);
+    expect($elements->query('//a[@aria-label="Open original document"]')->length)->toBe(1);
+    expect($elements->query('//a[@aria-label="Download attachment"]')->length)->toBe(1);
 });
 
-test('document preview intercepts normal clicks and prints only valid loaded documents', function (string $mode, bool $intercepted) {
+test('document preview handles content modes errors ordinary links and stale events', function () {
     $view = $this->blade('<x-document-preview />');
     $document = new DOMDocument;
     @$document->loadHTML((string) $view);
-    $elements = new DOMXPath($document);
-    $state = $elements->query('//div[@x-data]')->item(0)->getAttribute('x-data');
+    $state = (new DOMXPath($document))->query('//div[@x-data]')->item(0)->getAttribute('x-data');
     $script = <<<'JS'
+        const assert = require('node:assert/strict');
         const vm = require('node:vm');
-        const mode = process.argv[2];
-        const attachment = mode.startsWith('attachment-');
         const opened = [];
-        let prevented = false, printed = 0;
-        const state = vm.runInNewContext('(' + process.argv[1] + ')', {
-            URL,
-            window: { location: { href: 'http://localhost:8000/provider/billing', origin: 'http://localhost:8000' } },
+        const activeTimers = new Set();
+        let printed = 0, response = { ok: true, headers: { get: () => 'application/pdf' } };
+        const state = vm.runInNewContext('(' + require('node:fs').readFileSync(0, 'utf8') + ')', {
+            URL, AbortController,
+            setTimeout: (...args) => { const timer = setTimeout(...args); activeTimers.add(timer); return timer; },
+            clearTimeout: timer => { clearTimeout(timer); activeTimers.delete(timer); },
+            fetch: async () => response,
+            window: { location: { href: 'http://localhost/provider/billing', origin: 'http://localhost' } },
             $flux: { modal: name => ({ show() { opened.push(name); } }) },
         });
-        state.$refs = { documentFrame: {
-            get contentDocument() {
-                if (mode === 'attachment-pdf') throw new Error('Native PDF viewer');
-                return { title: 'Water bill · B-001', querySelector: () => mode === 'invalid-document' || attachment ? null : {} };
-            },
+        const event = (kind = '', type = '', options = {}) => ({
+            target: { closest: () => ({ href: 'http://localhost/documents/1?existing=yes', dataset: { documentPreview: kind, documentType: type } }) },
+            button: 0, defaultPrevented: false, prevented: false,
+            preventDefault() { this.prevented = true; }, ...options,
+        });
+        const frame = (valid = true) => ({
+            contentDocument: { title: 'Water bill B-001', contentType: 'text/html', querySelector: selector => valid && selector === '[data-print-document]' ? {} : null },
             contentWindow: { focus() {}, print() { printed++; } },
-        } };
-        const event = {
-            target: { closest: () => mode === 'ordinary-link' ? null : {
-                href: mode === 'external' ? 'https://example.com/bill' : 'http://localhost:8000/documents/bills/1?existing=yes',
-                dataset: { documentPreview: attachment ? 'attachment' : '' },
-            } },
-            button: 0, ctrlKey: mode === 'modified-click', defaultPrevented: false,
-            preventDefault() { prevented = true; },
-        };
-        state.print();
-        state.open(event);
-        if (prevented) {
-            state.loaded();
-            if (mode === 'repeat-click') state.open(event);
-            state.print();
-        }
-        console.log(JSON.stringify({ prevented, opened, printed, url: state.url, title: state.title, ready: state.ready }));
+        });
+        (async () => {
+            for (const e of [event('', '', { ctrlKey: true }), event('', '', { metaKey: true }), event('', '', { button: 1 }), event('', '', { defaultPrevented: true }), event('attachment', 'unknown'), event('', '', { target: { closest: () => ({ href: 'https://example.com/proof', dataset: {} }) } })]) {
+                await state.open(e); assert.equal(e.prevented, false);
+            }
+            const first = event();
+            await state.open(first);
+            assert.equal(first.prevented, true); assert.equal(state.loading, true);
+            assert.equal(state.url, 'http://localhost/documents/1?existing=yes&preview=1');
+            assert.equal(state.originalUrl, 'http://localhost/documents/1?existing=yes');
+            const documentSource = { revision: state.revision, url: state.url };
+            state.loaded(frame(), documentSource);
+            assert.equal(state.ready, true); assert.equal(state.title, 'Water bill B-001');
+            state.$refs = { documentFrame: frame() }; state.print(); assert.equal(printed, 1);
+            state.reset(); state.loaded(frame(), documentSource);
+            assert.equal(state.url, null); assert.equal(state.ready, false);
+            await state.open(event());
+            state.loaded(frame(false), { revision: state.revision, url: state.url });
+            assert.equal(state.ready, false); assert.equal(state.loading, false); assert.equal(state.failed, true);
+            await state.open(event('attachment', 'pdf'));
+            assert.equal(state.kind, 'pdf'); assert.equal(state.downloadUrl, 'http://localhost/documents/1?existing=yes&download=1');
+            const pdfSource = { revision: state.revision, url: state.url };
+            state.loaded(frame(false), pdfSource);
+            assert.equal(state.ready, false); assert.equal(state.failed, true);
+            await state.open(event('attachment', 'pdf'));
+            state.loaded({ get contentDocument() { throw Error('Native PDF viewer'); } }, { revision: state.revision, url: state.url });
+            assert.equal(state.ready, true); state.print(); assert.equal(printed, 1);
+            response = { ok: true, headers: { get: () => 'image/png' } };
+            await state.open(event('attachment', 'pdf'));
+            assert.equal(state.kind, 'image');
+            state.loaded({ naturalWidth: 320 }, { revision: state.revision, url: state.url });
+            assert.equal(state.ready, true);
+            const oldSource = { revision: state.revision, url: state.url };
+            await state.open(event('attachment', 'image'));
+            state.failedLoad(oldSource); assert.equal(state.failed, false); assert.equal(state.loading, true);
+            state.failedLoad({ revision: state.revision, url: state.url }); assert.equal(state.failed, true);
+            response = { ok: false, headers: { get: () => 'text/html' } };
+            await state.open(event('attachment', 'image')); assert.equal(state.failed, true); assert.equal(state.url, null);
+            response = { ok: true, headers: { get: () => 'image/svg+xml' } };
+            await state.open(event('attachment', 'image')); assert.equal(state.failed, true); assert.equal(state.url, null);
+            let finish;
+            response = new Promise(resolve => { finish = resolve; });
+            const pending = state.open(event('attachment', 'pdf'));
+            state.reset(); finish({ ok: true, headers: { get: () => 'application/pdf' } }); await pending;
+            assert.equal(state.url, null); assert.equal(state.ready, false); assert.equal(state.loading, false);
+            response = new Promise(resolve => { finish = resolve; });
+            const navigationPending = state.open(event('attachment', 'pdf'));
+            const signal = state.controller.signal;
+            assert.equal(activeTimers.size, 1);
+            state.destroy();
+            assert.equal(signal.aborted, true); assert.equal(activeTimers.size, 0);
+            finish({ ok: true, headers: { get: () => 'application/pdf' } }); await navigationPending;
+            assert.equal(state.url, null); assert.equal(state.ready, false); assert.equal(state.loading, false);
+            console.log('Viewer interaction checks passed');
+        })().catch(error => { state.reset(); console.error(error); process.exitCode = 1; });
         JS;
-    $process = new Process(['node', '-e', $script, $state, $mode]);
-
+    $process = new Process(['node', '-e', $script]);
+    $process->setInput($state);
     $process->mustRun();
-
-    $result = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
-    expect($result['prevented'])->toBe($intercepted);
-    expect($result['opened'])->toBe($mode === 'repeat-click' ? ['document-preview', 'document-preview'] : ($intercepted ? ['document-preview'] : []));
-    expect($result['printed'])->toBe(in_array($mode, ['normal', 'repeat-click'], true) ? 1 : 0);
-    expect($result['ready'])->toBe(in_array($mode, ['normal', 'repeat-click', 'attachment-image', 'attachment-pdf'], true));
-    expect($result['url'])->toBe($intercepted ? 'http://localhost:8000/documents/bills/1?existing=yes&preview=1' : null);
-    expect($result['title'])->toBe(in_array($mode, ['normal', 'repeat-click'], true) ? 'Water bill · B-001' : 'Document preview');
-})->with([
-    ['normal', true],
-    ['repeat-click', true],
-    ['invalid-document', true],
-    ['attachment-image', true],
-    ['attachment-pdf', true],
-    ['modified-click', false],
-    ['external', false],
-    ['ordinary-link', false],
-]);
+    expect(trim($process->getOutput()))->toBe('Viewer interaction checks passed');
+});

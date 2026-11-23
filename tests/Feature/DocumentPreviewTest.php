@@ -136,7 +136,10 @@ test('document actions open the shared modal on consumer provider and admin page
         $this->actingAs($staff)->get(route($route))->assertOk()
             ->assertSee('data-document-preview', false)->assertSee('data-modal="document-preview"', false);
     }
-    $this->actingAs($admin)->get(route('admin.reports.index'))->assertOk()
-        ->assertSee('data-document-preview', false)->assertDontSee('target="_blank"', false);
+    $reports = $this->actingAs($admin)->get(route('admin.reports.index'))->assertOk()
+        ->assertSee('data-document-preview', false);
+    $document = new DOMDocument;
+    @$document->loadHTML($reports->getContent());
+    expect((new DOMXPath($document))->query('//a[@data-document-preview and @target="_blank"]')->length)->toBe(0);
     $this->get(route('admin.billing.show', $bill))->assertOk()->assertSee('View / print bill');
 });

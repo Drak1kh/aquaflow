@@ -16,7 +16,7 @@
             <flux:heading id="operational-attention" level="2" size="lg">{{ __('Operational attention') }}</flux:heading>
             <flux:text>{{ __('Items that need follow-up today') }}</flux:text>
         </div>
-        <div class="grid gap-4 md:grid-cols-3">
+        <div data-mobile-kpis class="grid gap-4 md:grid-cols-3">
             @can('permission', 'payments.view')
                 <a href="{{ route('provider.payments.index') }}" data-kpi-card class="rounded-xl border border-zinc-200 bg-white p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0869CF] dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:text class="text-amber-800 dark:text-amber-200">{{ __('Pending payments') }}</flux:text>
@@ -72,7 +72,7 @@
                 <flux:heading level="3" size="lg">{{ __('Bills') }}</flux:heading>
             <div class="mt-4 space-y-3">
                 @forelse ($bills->take(5) as $bill)
-                    <div class="flex items-center justify-between gap-3"><flux:text><a href="{{ route('bills.print', $bill) }}" data-document-preview>{{ $bill->number }}</a> / {{ $bill->consumer->name }}</flux:text><flux:text class="shrink-0 tabular-nums">PHP {{ number_format((float) $bill->total, 2) }}</flux:text></div>
+                    <div class="flex flex-wrap items-center justify-between gap-3"><flux:text><a href="{{ route('bills.print', $bill) }}" data-document-preview>{{ $bill->number }}</a> / {{ $bill->consumer->name }}</flux:text><flux:text class="shrink-0 tabular-nums">PHP {{ number_format((float) $bill->total, 2) }}</flux:text></div>
                 @empty <flux:text>{{ __('No bills generated yet.') }}</flux:text> @endforelse
             </div>
             </flux:card>
@@ -80,7 +80,7 @@
                 <flux:heading level="3" size="lg">{{ __('Payments') }}</flux:heading>
             <div class="mt-4 space-y-3">
                 @forelse ($payments->take(5) as $payment)
-                    <div class="flex items-center justify-between gap-3"><flux:text>{{ $payment->reference }} / {{ ucfirst($payment->status) }}</flux:text><flux:text class="shrink-0 tabular-nums">PHP {{ number_format((float) $payment->amount, 2) }}</flux:text></div>
+                    <div class="flex flex-wrap items-center justify-between gap-3"><flux:text>{{ $payment->reference }} / {{ ucfirst($payment->status) }}</flux:text><flux:text class="shrink-0 tabular-nums">PHP {{ number_format((float) $payment->amount, 2) }}</flux:text></div>
                 @empty <flux:text>{{ __('No payments recorded yet.') }}</flux:text> @endforelse
             </div>
             </flux:card>

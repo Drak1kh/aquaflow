@@ -449,8 +449,6 @@ html:has(> body.landing) { scroll-behavior: smooth; }
     }
 }
 
-:is(.provider-page, .client-page) { overflow-wrap: anywhere; }
-
 /* Shared operational controls keep actions and dense records readable in either theme. */
 :is(.provider-page, .client-page, [data-page-content]) table { width: 100%; border-collapse: collapse; }
 :is(.provider-page, .client-page, [data-page-content]) th { background: var(--color-brand-surface); color: var(--color-brand-ink); font-weight: 600; }
@@ -485,9 +483,166 @@ body:not(.landing) a:not([data-flux-button]):not([data-flux-pagination] *) {
 :is(.provider-page, .client-page) a.aquaflow-plain-link { color: inherit !important; text-decoration: none !important; }
 :is(.provider-page, .client-page) a.aquaflow-status-link { color: #15803d !important; text-decoration: none !important; }
 .dark :is(.provider-page, .client-page) a.aquaflow-status-link { color: #86efac !important; }
-@media (max-width: 639px) {
-    :is(.provider-page, .client-page) [data-flux-button], :is(.provider-page, .client-page) summary { min-height: 44px; }
-    :is(.provider-page, .client-page) td > a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: 0.5rem; }
-    :is(.provider-page, .client-page) input, :is(.provider-page, .client-page) select, :is(.provider-page, .client-page) textarea { font-size: 16px; }
-    :is(.provider-page, .client-page) form.flex > [data-flux-field] { min-width: 0; width: 100%; }
+.mobile-field-label, .mobile-record-sort { display: none; }
+
+/* One set of records and actions serves both layouts; print keeps the table. */
+@media screen and (max-width: 767px) {
+    .aquaflow-app [data-page-content], .aquaflow-app [data-flux-main],
+    .aquaflow-app [data-page-content] :is(section, article, form, [data-flux-card]) {
+        min-width: 0;
+    }
+    .aquaflow-app [data-page-content] { overflow-wrap: normal; }
+    .aquaflow-app [data-page-content] :is(p, dd, [data-flux-text], [data-flux-heading]) { overflow-wrap: break-word; }
+    .aquaflow-app [data-flux-button], .aquaflow-app summary,
+    .aquaflow-app [data-flux-menu-item], .aquaflow-app [data-flux-navlist-item] {
+        min-height: 44px;
+    }
+    .aquaflow-app [data-flux-button] { min-width: 44px; }
+    .aquaflow-app :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+        min-height: 44px;
+        max-width: 100%;
+        font-size: 16px;
+    }
+    .aquaflow-app [data-flux-label] { font-size: 16px; }
+    .aquaflow-app [data-page-content] form.flex { flex-wrap: wrap; gap: 0.75rem; }
+    .aquaflow-app [data-page-content] form.flex > [data-flux-field] { min-width: 0; width: 100%; }
+    .aquaflow-app [data-page-content] form.flex > [data-flux-input] { min-width: 0; width: 100%; }
+    .aquaflow-app :is([data-flux-menu], [data-flux-dropdown]) { max-width: calc(100vw - 1.5rem); }
+    .aquaflow-app [data-flux-menu] { gap: 0.5rem; }
+    .aquaflow-app [data-flux-modal] > dialog:not([data-flux-modal-overflow], [data-modal='document-preview']) {
+        min-width: 0;
+        max-width: calc(100vw - 1.5rem);
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 1.25rem;
+    }
+    .aquaflow-app [data-flux-modal] > dialog[data-modal='document-preview'] {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        min-width: 0;
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        overflow: hidden;
+    }
+    [data-document-preview-toolbar] {
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-left: max(0.75rem, env(safe-area-inset-left));
+        padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    .document-preview-modal > div:last-child { padding-bottom: env(safe-area-inset-bottom); }
+    .aquaflow-app [data-flux-modal] form > div:first-of-type { padding-inline-end: 2rem; }
+    .aquaflow-header { gap: 0.5rem; padding-inline: 1rem; }
+    .aquaflow-header [data-flux-profile] { min-width: 44px; }
+    .aquaflow-app [data-page-header-actions] { width: 100%; }
+    .aquaflow-app [data-page-header-actions] > * { flex: 1 1 auto; }
+    .aquaflow-app [data-mobile-kpis], .aquaflow-app [data-meter-reading-summary] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+    .aquaflow-app [data-mobile-kpis] > *, .aquaflow-app [data-meter-reading-summary] > [data-flux-card] {
+        min-width: 0;
+        padding: 1rem;
+        overflow-wrap: break-word;
+    }
+    .aquaflow-app [data-meter-reading-summary] > [data-flux-card] { min-height: 0; }
+    .aquaflow-app [data-meter-reading-summary] > :last-child { grid-column: 1 / -1; }
+    .aquaflow-app [data-mobile-kpis] [data-flux-heading] { font-size: 1rem; line-height: 1.5; }
+    .aquaflow-app [data-mobile-kpis] [data-flux-heading].tabular-nums { font-size: 1.5rem; }
+    .aquaflow-app [data-mobile-kpis] > [data-mobile-wide] { grid-column: 1 / -1; }
+
+    [data-mobile-records] { display: block; min-width: 0; width: 100%; }
+    [data-mobile-records] > thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    [data-mobile-records] > thead a { display: none; }
+    [data-mobile-records] > :is(tbody, tfoot) { display: grid; gap: 1rem; padding: 0.75rem; }
+    [data-mobile-records] > :is(tbody, tfoot) > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid var(--color-zinc-200);
+        border-radius: 0.75rem;
+        background: white;
+    }
+    .dark [data-mobile-records] > :is(tbody, tfoot) > tr {
+        border-color: var(--color-zinc-700);
+        background: var(--color-zinc-900);
+    }
+    [data-mobile-records] > :is(tbody, tfoot) > tr > :is(td, th) {
+        display: block;
+        grid-column: 1 / -1;
+        order: 4;
+        min-width: 0;
+        padding: 0;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        background: transparent;
+        line-height: 1.5;
+    }
+    [data-mobile-records] .mobile-field-label {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: var(--color-zinc-600);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+    .dark [data-mobile-records] .mobile-field-label { color: var(--color-zinc-400); }
+    [data-mobile-records] [data-card-field='identity'] { order: 1; font-weight: 600; }
+    [data-mobile-records] [data-card-field='actions'] { order: 2; }
+    [data-mobile-records] tr:has(> [data-card-field='actions']) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    [data-mobile-records] tr:has(> [data-card-field='actions']) > [data-card-field='identity'] {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding-inline-end: 3.5rem;
+    }
+    [data-mobile-records] tr > [data-card-field='actions'] {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: end;
+        justify-self: end;
+    }
+    [data-mobile-records] [data-card-field='actions'] .mobile-field-label { text-align: end; }
+    [data-mobile-records] [data-card-field='status'] { order: 3; }
+    [data-mobile-records] :is(td, th) > a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-inline-end: 0.5rem;
+    }
+    [data-mobile-records] :is(td, th) > .block { display: flex; }
+    [data-mobile-records] :is(td, th) .whitespace-nowrap { white-space: normal; }
+    [data-mobile-records] > tbody > tr[data-card-section] {
+        border: 0;
+        border-radius: 0;
+        padding: 0.5rem 0.25rem;
+        background: transparent;
+    }
+    [data-mobile-records] > tbody > tr[data-card-empty] { text-align: center; }
+    [data-mobile-records] tr[data-card-empty] > td { text-align: center; }
+    [data-mobile-records] > tfoot > tr { font-weight: 600; background: var(--color-brand-surface); }
+    .dark [data-mobile-records] > tfoot > tr { background: var(--color-zinc-800); }
+    .mobile-record-sort { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+}
+@media screen and (min-width: 375px) and (max-width: 767px) {
+    [data-mobile-records] > :is(tbody, tfoot) > tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-mobile-records] tr:has(> [data-card-field='actions']) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-mobile-records] > :is(tbody, tfoot) > tr > [data-card-field='short'] { grid-column: auto; }
 }

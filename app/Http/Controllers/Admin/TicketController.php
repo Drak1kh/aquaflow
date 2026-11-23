@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\AuditLogger;
+use App\Actions\AttachmentResponse;
 use App\Http\Controllers\Controller;
 use App\Models\SupportTicket;
 use App\Models\TicketMessage;
@@ -11,7 +12,6 @@ use App\UserRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -101,10 +101,10 @@ class TicketController extends Controller
         return back()->with('status', 'Response added.');
     }
 
-    public function attachment(TicketMessage $message): StreamedResponse
+    public function attachment(Request $request, TicketMessage $message): StreamedResponse
     {
         abort_if($message->supportTicket?->escalated_at === null || $message->attachment_path === null, 404);
 
-        return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
+        return AttachmentResponse::make($request, $message->attachment_path, $message->attachment_name);
     }
 }
