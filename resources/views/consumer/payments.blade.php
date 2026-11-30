@@ -35,13 +35,6 @@
 {{ $payments->links() }}
 @if($bills->isNotEmpty())
 <x-form-modal name="submit-payment" title="Submit payment for verification" description="Your provider will verify the payment details and proof before applying the payment to your bill." :action="route('portal.payments.store')" submit-label="Submit payment" :upload="true" :open="request()->filled('bill')">
-    @php
-        $selectedBill = (string) filter_var(old('bill_id', request('bill', '')), FILTER_VALIDATE_INT);
-        $paymentScope = old('payment_scope') === 'all' ? 'all' : 'single';
-        $billBalances = $bills->mapWithKeys(fn ($bill) => [$bill->id => $bill->balance()]);
-        $initialAmount = old('amount', $paymentScope === 'all' ? $allBillsTotal : ($billBalances[$selectedBill] ?? ''));
-        $initialAmount = is_scalar($initialAmount) ? (string) $initialAmount : '';
-    @endphp
     <div class="space-y-4" data-payment-form x-data="{ scope: @js($paymentScope), selectedBill: @js($selectedBill), amount: @js($initialAmount), balances: @js($billBalances), allTotal: @js($allBillsTotal), fillAmount() { this.amount = this.scope === 'all' ? this.allTotal : (this.balances[this.selectedBill] || '') } }">
     <flux:select name="payment_scope" label="Pay for" x-model="scope" x-on:change="fillAmount()">
         <option value="single" @selected($paymentScope === 'single')>One unpaid bill</option>

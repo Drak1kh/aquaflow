@@ -23,19 +23,23 @@ test('document preview handles content modes errors ordinary links and stale eve
     @$document->loadHTML((string) $view);
     $state = (new DOMXPath($document))->query('//div[@x-data]')->item(0)->getAttribute('x-data');
     $script = <<<'JS'
-        const assert = require('node:assert/strict');
-        const vm = require('node:vm');
+        import assert from 'node:assert/strict';
+        import vm from 'node:vm';
+        import fs from 'node:fs';
+        import { pathToFileURL } from 'node:url';
+        const { default: documentPreview } = await import(pathToFileURL(process.argv[1]).href);
         const opened = [];
         const activeTimers = new Set();
+        const nativeSetTimeout = globalThis.setTimeout, nativeClearTimeout = globalThis.clearTimeout;
         let printed = 0, response = { ok: true, headers: { get: () => 'application/pdf' } };
-        const state = vm.runInNewContext('(' + require('node:fs').readFileSync(0, 'utf8') + ')', {
-            URL, AbortController,
-            setTimeout: (...args) => { const timer = setTimeout(...args); activeTimers.add(timer); return timer; },
-            clearTimeout: timer => { clearTimeout(timer); activeTimers.delete(timer); },
+        Object.assign(globalThis, {
+            setTimeout: (...args) => { const timer = nativeSetTimeout(...args); activeTimers.add(timer); return timer; },
+            clearTimeout: timer => { nativeClearTimeout(timer); activeTimers.delete(timer); },
             fetch: async () => response,
             window: { location: { href: 'http://localhost/provider/billing', origin: 'http://localhost' } },
-            $flux: { modal: name => ({ show() { opened.push(name); } }) },
         });
+        const state = vm.runInNewContext(fs.readFileSync(0, 'utf8'), { documentPreview });
+        state.$flux = { modal: name => ({ show() { opened.push(name); } }) };
         const event = (kind = '', type = '', options = {}) => ({
             target: { closest: () => ({ href: 'http://localhost/documents/1?existing=yes', dataset: { documentPreview: kind, documentType: type } }) },
             button: 0, defaultPrevented: false, prevented: false,
@@ -46,12 +50,17 @@ test('document preview handles content modes errors ordinary links and stale eve
             contentWindow: { focus() {}, print() { printed++; } },
         });
         (async () => {
+            assert.equal(state.title, 'Document preview');
+            const another = documentPreview('Translated preview');
+            assert.equal(another.title, 'Translated preview');
             for (const e of [event('', '', { ctrlKey: true }), event('', '', { metaKey: true }), event('', '', { button: 1 }), event('', '', { defaultPrevented: true }), event('attachment', 'unknown'), event('', '', { target: { closest: () => ({ href: 'https://example.com/proof', dataset: {} }) } })]) {
                 await state.open(e); assert.equal(e.prevented, false);
             }
             const first = event();
             await state.open(first);
             assert.equal(first.prevented, true); assert.equal(state.loading, true);
+            assert.equal(state.title, 'Document preview'); assert.deepEqual(opened, ['document-preview']);
+            assert.equal(another.url, null); assert.equal(another.revision, 0); assert.equal(another.loading, false);
             assert.equal(state.url, 'http://localhost/documents/1?existing=yes&preview=1');
             assert.equal(state.originalUrl, 'http://localhost/documents/1?existing=yes');
             const documentSource = { revision: state.revision, url: state.url };
@@ -100,7 +109,7 @@ test('document preview handles content modes errors ordinary links and stale eve
             console.log('Viewer interaction checks passed');
         })().catch(error => { state.reset(); console.error(error); process.exitCode = 1; });
         JS;
-    $process = new Process(['node', '-e', $script]);
+    $process = new Process(['node', '--input-type=module', '-e', $script, base_path('resources/js/document-preview.js')]);
     $process->setInput($state);
     $process->mustRun();
     expect(trim($process->getOutput()))->toBe('Viewer interaction checks passed');

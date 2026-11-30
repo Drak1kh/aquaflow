@@ -1,5 +1,10 @@
 import './page-loading.js';
 import './docs.js';
+import documentPreview from './document-preview.js';
+
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('documentPreview', documentPreview);
+}, { once: true });
 
 const landingPage = document.querySelector('body.landing');
 

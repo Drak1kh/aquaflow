@@ -20,7 +20,6 @@
         <tbody role="rowgroup" class="divide-y divide-zinc-200 dark:divide-zinc-700">
             @forelse ($connections as $connection)
                 @php
-                    $balance = ($bills->get($connection->consumer_id) ?? collect())->reduce(fn ($sum, $bill) => bcadd($sum, $bill->balance(), 2), '0.00');
                     $action = $serviceOptions[$connection->id][0] ?? null;
                     $actionLabel = $action ? ['disconnect' => 'Disconnection Needed', 'reconnect' => 'Reconnection Needed'][$action] : null;
                 @endphp
@@ -30,7 +29,7 @@
                     <td role="cell" data-card-field="short" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Connection') }}</span>{{ $connection->number }}</td>
                     <td role="cell" data-card-field="short" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Meter') }}</span>{{ $connection->meter_number }}</td>
                     <td role="cell" data-card-field="status" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Status') }}</span><flux:badge :color="$connection->status === 'active' ? 'green' : 'red'">{{ ucfirst(str_replace('_', ' ', $connection->status)) }}</flux:badge></td>
-                    <td role="cell" data-card-field="short" class="px-4 py-3 text-right tabular-nums"><span class="mobile-field-label" aria-hidden="true">{{ __('Account-wide balance') }}</span>&#8369;{{ $balance }}</td>
+                    <td role="cell" data-card-field="short" class="px-4 py-3 text-right tabular-nums"><span class="mobile-field-label" aria-hidden="true">{{ __('Account-wide balance') }}</span>&#8369;{{ $consumerBalances[$connection->consumer_id] ?? '0.00' }}</td>
                     <td role="cell" data-card-field="full" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Latest event') }}</span>{{ $connection->latestServiceEvent ? ucfirst(str_replace('_', ' ', $connection->latestServiceEvent->action)).' · '.$connection->latestServiceEvent->created_at->format('M d, Y') : 'No service event recorded' }}</td>
                     @if ($action)
                         <td role="cell" data-card-field="full" class="px-4 py-3"><span class="mobile-field-label" aria-hidden="true">{{ __('Next step') }}</span>{{ $actionLabel }}</td>

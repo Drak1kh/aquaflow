@@ -98,6 +98,11 @@ class PortalController extends Controller
                     $data['bills'] = $data['bills']->unique('id');
                 }
             }
+            $data['selectedBill'] = (string) filter_var(old('bill_id', request('bill', '')), FILTER_VALIDATE_INT);
+            $data['paymentScope'] = old('payment_scope') === 'all' ? 'all' : 'single';
+            $data['billBalances'] = $data['bills']->mapWithKeys(fn ($bill) => [$bill->id => $bill->balance()]);
+            $data['initialAmount'] = old('amount', $data['paymentScope'] === 'all' ? $data['allBillsTotal'] : ($data['billBalances'][$data['selectedBill']] ?? ''));
+            $data['initialAmount'] = is_scalar($data['initialAmount']) ? (string) $data['initialAmount'] : '';
         } elseif ($section === 'notifications') {
             Gate::authorize('notifications.view');
             $request->validate(['unread' => ['nullable', 'boolean']]);

@@ -6,6 +6,7 @@ use App\Models\Consumer;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\WaterProvider;
+use Illuminate\Support\Facades\Vite;
 
 test('bill previews preserve their original unpaid status and emphasize due dates', function () {
     $bill = Bill::factory()->create(['total' => '150.25', 'due_at' => today()->subDay()]);
@@ -17,11 +18,14 @@ test('bill previews preserve their original unpaid status and emphasize due date
         ->assertSee('Original bill — unpaid')->assertSee('₱150.25')->assertSee('Charges and meter readings')
         ->assertSee('class="document-due-date"', false)
         ->assertSee('class="document-status document-status-unpaid"', false)
-        ->assertSee('.document-status-paid { color: #15803d; }', false)
-        ->assertSee('.document-status-unpaid { color: #a16207; }', false)
-        ->assertSee('.document-status-overdue { color: #b91c1c; }', false)
-        ->assertSee('.embedded .document { width: 100%; max-width: none; margin: 0; border: 0; }', false)
+        ->assertSee(Vite::asset('resources/css/print-document.css'), false)
         ->assertDontSee('<div class="document-toolbar">', false)->assertDontSee('data-flux-sidebar', false);
+
+    expect(file_get_contents(base_path('resources/css/print-document.css')))
+        ->toContain('.document-status-paid { color: #15803d; }')
+        ->toContain('.document-status-unpaid { color: #a16207; }')
+        ->toContain('.document-status-overdue { color: #b91c1c; }')
+        ->toContain('.embedded .document { width: 100%; max-width: none; margin: 0; border: 0; }');
 
     $this->get(route('bills.print', $bill))->assertOk()->assertSee('<div class="document-toolbar">', false);
 });

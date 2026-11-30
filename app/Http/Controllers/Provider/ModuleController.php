@@ -61,12 +61,13 @@ class ModuleController extends Controller
             'pending_reconnection' => (int) ($statusCounts['pending_reconnection'] ?? 0),
         ];
 
+        $consumerBalances = $bills->map(fn ($consumerBills) => $consumerBills->reduce(fn ($sum, $bill) => bcadd($sum, $bill->balance(), 2), '0.00'));
         $serviceOptions = [];
         foreach ($connections as $connection) {
             $serviceOptions[$connection->id] = $this->eligibleServiceActions($connection, $bills->get($connection->consumer_id, collect()));
         }
 
-        return view('provider.service', compact('connections', 'bills', 'events', 'serviceOptions', 'serviceStatusCounts'));
+        return view('provider.service', compact('connections', 'consumerBalances', 'events', 'serviceOptions', 'serviceStatusCounts'));
     }
 
     public function serviceAction(Request $request, Connection $connection, AuditLogger $audit): RedirectResponse
