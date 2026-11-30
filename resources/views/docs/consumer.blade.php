@@ -3,14 +3,14 @@
 
     <x-docs-topic id="consumer-start" title="Start with your water account" role="consumer">
         <p>Your water provider records your consumer account, connection, and meter. Ask the provider to activate your portal access if you do not have a login.</p>
-        <ol><li>Get your login email and temporary password from your provider privately.</li><li>Log in to AquaFlow. Change the temporary password when asked.</li><li>Open <strong>My Account</strong> and check your account number, service address, and provider details.</li><li>If an official name, address, or meter detail is wrong, contact your provider through <strong>Help &amp; Support</strong>.</li></ol>
+        <ol><li>Get your login email and temporary password from your provider privately.</li><li>Log in to AquaFlow. Change the temporary password when asked.</li><li>Open <strong>Settings → My Account</strong> and check your account number, service address, and provider details.</li><li>If an official name, address, or meter detail is wrong, contact your provider through <strong>Help &amp; Support</strong>.</li></ol>
         <p class="docs-result"><strong>What happens next:</strong> Your Dashboard brings together the bills and readings connected to your account. A login by itself does not create a water connection.</p>
         <p>Need help signing in? Read <a href="#shared-sign-in" data-doc-topic-link="shared-sign-in">login and password help</a>.</p>
     </x-docs-topic>
 
     <x-docs-topic id="consumer-dashboard" title="Read your Dashboard and water usage" role="consumer">
         <p>Open <strong>Dashboard</strong> to see the current monthly bill, outstanding balance, payment status, and upcoming due date.</p>
-        <ul><li><strong>Current monthly bill</strong> is for the current billing month. It may contain bills for more than one connection.</li><li><strong>Outstanding balance</strong> includes older unpaid amounts, not just this month’s bill.</li><li>The charts show six months of billing and recorded water usage. Open <strong>View monthly values</strong> to read the numbers in a table.</li><li>Open <strong>My Connection</strong> for meter details and reading history. Use the billing-month filter to find a particular period.</li></ul>
+        <ul><li><strong>Current monthly bill</strong> is for the current billing month. It may contain bills for more than one connection.</li><li><strong>Outstanding balance</strong> includes older unpaid amounts, not just this month’s bill.</li><li>The charts show six months of billing and recorded water usage. Open <strong>View monthly values</strong> to read the numbers in a table.</li><li>Open <strong>Settings → My Connection</strong> for meter details and reading history. Use the billing-month filter to find a particular period.</li></ul>
         <p class="docs-note">“No bill generated” or “No activity recorded” means there is no matching record yet. It does not mean the account has been disconnected.</p>
     </x-docs-topic>
 
@@ -56,7 +56,7 @@
     <x-docs-topic id="consumer-support" title="Ask for help or question a charge" role="consumer">
         <ol><li>For a quick explanation, open <strong>FAQs</strong>. For help with your own account, open <strong>Help &amp; Support</strong>.</li><li>Check your provider’s contact details, or select <strong>Submit concern</strong>.</li><li>Choose a concern type. Add a clear subject and details such as the bill number, month, payment reference, or service problem.</li><li>Submit the concern. Open it under <strong>Your support history</strong> to follow the conversation.</li><li>Select <strong>Reply</strong> to add information. A reply may include a PDF or image up to 5 MB. Closed tickets do not accept replies.</li></ol>
         <x-docs-example title="Carla receives a higher bill than expected">
-            <p>Carla compares the bill’s previous and current meter readings with <strong>My Connection</strong>. She opens a billing concern with the bill number and month, explains what looks wrong, and waits for the provider’s review.</p>
+            <p>Carla compares the bill’s previous and current meter readings with <strong>Settings → My Connection</strong>. She opens a billing concern with the bill number and month, explains what looks wrong, and waits for the provider’s review.</p>
             <p>She does not edit official meter readings herself. If the provider cannot resolve the concern, it can escalate the ticket for Super Admin review.</p>
         </x-docs-example>
     </x-docs-topic>

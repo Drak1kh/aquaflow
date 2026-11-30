@@ -50,7 +50,7 @@
 </section>
 <section class="space-y-4">
     <flux:heading level="2" size="lg">Using your water account</flux:heading>
-    <ol class="list-decimal space-y-2 ps-5"><li>Open My Connection to check meter readings and consumption.</li><li>Open My Bills to review charges, due dates, and remaining balances. Use View / print bill to print or save a PDF.</li><li>Contact your provider for accepted payment methods. After paying, submit the reference and proof under Payments.</li><li>Wait for verification. Pending payments reduce your balance only after the provider confirms them.</li><li>Check Notifications for bill, payment, and request updates.</li></ol>
+    <ol class="list-decimal space-y-2 ps-5"><li>Open Settings → My Connection to check meter readings and consumption.</li><li>Open My Bills to review charges, due dates, and remaining balances. Use View / print bill to print or save a PDF.</li><li>Contact your provider for accepted payment methods. After paying, submit the reference and proof under Payments.</li><li>Wait for verification. Pending payments reduce your balance only after the provider confirms them.</li><li>Check Notifications for bill, payment, and request updates.</li></ol>
 </section>
 </div>
 @can('tickets.create')

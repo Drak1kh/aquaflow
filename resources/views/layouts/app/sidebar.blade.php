@@ -41,12 +41,12 @@
                 @elseif (auth()->user()->role !== \App\UserRole::Consumer)
                     @include('partials.provider-navigation')
                 @else
-                    @foreach (['account' => ['My Account', 'identification'], 'connection' => ['My Connection', 'arrows-right-left'], 'bills' => ['My Bills', 'document-text'], 'payments' => ['Payments', 'credit-card'], 'faq' => ['FAQs', 'book-open-text'], 'support' => ['Help & Support', 'lifebuoy']] as $section => [$label, $icon])
+                    @foreach (['bills' => ['My Bills', 'document-text'], 'payments' => ['Payments', 'credit-card'], 'faq' => ['FAQs', 'book-open-text'], 'support' => ['Help & Support', 'lifebuoy']] as $section => [$label, $icon])
                         @can(match ($section) {'bills' => 'billing.view', 'payments' => 'payments.view', default => 'access-consumer'})
                             <flux:sidebar.item :icon="$icon" :href="route('portal.section', $section)" :current="request()->routeIs('portal.section') && request()->route('section') === $section" wire:navigate>{{ __($label) }}</flux:sidebar.item>
                         @endcan
                     @endforeach
-                    <flux:sidebar.item icon="cog-6-tooth" :href="route('portal.settings')" :current="request()->routeIs('portal.settings')" wire:navigate>Settings</flux:sidebar.item>
+                    <flux:sidebar.item icon="cog-6-tooth" :href="route('portal.settings')" :current="request()->routeIs('portal.settings', 'profile.edit', 'security.edit', 'appearance.edit') || (request()->routeIs('portal.section') && in_array(request()->route('section'), ['account', 'connection'], true))" wire:navigate>Settings</flux:sidebar.item>
                 @endif
 
             </flux:sidebar.nav>

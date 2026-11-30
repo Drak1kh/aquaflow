@@ -14,7 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-test('consumer records use Flux cards with status badges and labeled details', function (string $section) {
+test('consumer records display status badges and labeled details', function (string $section) {
     $bill = Bill::factory()->create();
     $payment = Payment::factory()->create(['bill_id' => $bill->id]);
     $client = User::factory()->create(['consumer_id' => $bill->consumer_id]);
@@ -39,7 +39,9 @@ test('consumer records use Flux cards with status badges and labeled details', f
     $document = new DOMDocument;
     @$document->loadHTML('<?xml encoding="utf-8" ?>'.$response->getContent());
     $elements = new DOMXPath($document);
-    $card = '//*[@data-flux-card][.//h2[contains(., "'.$heading.'")]]';
+    $card = $section === 'connection'
+        ? '//section[div/h2[contains(., "'.$heading.'")]]'
+        : '//*[@data-flux-card][.//h2[contains(., "'.$heading.'")]]';
 
     expect($elements->query($card))->toHaveCount(1);
     expect($elements->evaluate('normalize-space('.$card.'//*[@data-flux-badge])'))->toBe($status);
@@ -48,6 +50,71 @@ test('consumer records use Flux cards with status badges and labeled details', f
         expect($elements->evaluate('normalize-space('.$card.'//dl/div[dt[normalize-space(.)="'.$label.'"]]/dd)'))->toBe($value);
     }
 })->with(['connection', 'payments']);
+
+test('consumer settings contain account and connection tabs with the current page selected', function (string $page, string $selected) {
+    $connection = Connection::factory()->create();
+    $client = User::factory()->create(['consumer_id' => $connection->consumer_id]);
+    $tabs = [
+        'Profile' => route('portal.settings'),
+        'My Connection' => route('portal.section', 'connection'),
+        'My Account' => route('portal.section', 'account'),
+        'Security' => route('security.edit'),
+        'Appearance' => route('appearance.edit'),
+    ];
+    $url = in_array($page, ['account', 'connection']) ? route('portal.section', $page) : route($page);
+    $response = $this->actingAs($client)->withSession(['auth.password_confirmed_at' => time()])->get($url)->assertOk();
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8" ?>'.$response->getContent());
+    $elements = new DOMXPath($document);
+    $settings = '//*[@data-flux-navlist and @aria-label="Settings"]';
+    $links = $elements->query($settings.'//a');
+
+    expect($links)->toHaveCount(count($tabs));
+    foreach (array_keys($tabs) as $index => $label) {
+        expect(trim($links->item($index)->textContent))->toBe($label);
+        expect($links->item($index)->getAttribute('href'))->toBe($tabs[$label]);
+    }
+    expect($elements->query($settings.'//a[@data-current]'))->toHaveCount(1);
+    expect($elements->evaluate('normalize-space('.$settings.'//a[@data-current])'))->toBe($selected);
+    $heading = $page === 'security.edit' ? 'Update password' : $selected;
+    expect($elements->query('//*[@data-flux-main]//h2[normalize-space(.)="'.$heading.'"]'))->toHaveCount(1);
+    expect($elements->query('//*[@data-flux-sidebar-item and @data-current and @href="'.$tabs['Profile'].'"]'))->toHaveCount(1);
+    foreach (['My Account', 'My Connection'] as $label) {
+        expect($elements->query('//*[@data-flux-sidebar-item and @href="'.$tabs[$label].'"]'))->toHaveCount(0);
+    }
+    if ($page === 'account') {
+        $response->assertSee('Your registered water account information.')->assertSee($connection->consumer->account_number)->assertSee($connection->consumer->address);
+        expect($elements->query('//*[@data-flux-main]//a[@href="'.$tabs['Profile'].'" and normalize-space(.)="Update contact information"]'))->toHaveCount(1);
+    }
+    if ($page === 'connection') {
+        $response->assertSee('Your provider maintains these official connection and meter records.')->assertSee($connection->meter_number)->assertSee('Meter reading history')->assertSee('Service and request history');
+        expect($elements->query('//*[@data-flux-main]//form[@method="GET"]//input[@name="month"]'))->toHaveCount(1);
+    }
+})->with([
+    'profile' => ['portal.settings', 'Profile'],
+    'profile alias' => ['profile.edit', 'Profile'],
+    'connection' => ['connection', 'My Connection'],
+    'account' => ['account', 'My Account'],
+    'security' => ['security.edit', 'Security'],
+    'appearance' => ['appearance.edit', 'Appearance'],
+]);
+
+test('provider settings exclude consumer tabs and deny consumer account and connection pages', function () {
+    $connection = Connection::factory()->create();
+    $staff = User::factory()->waterProvider()->create(['water_provider_id' => $connection->water_provider_id]);
+    $response = $this->actingAs($staff)->get(route('profile.edit'))->assertOk();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $elements = new DOMXPath($document);
+    $settings = '//*[@data-flux-navlist and @aria-label="Settings"]';
+
+    expect($elements->query($settings.'//a'))->toHaveCount(3);
+    expect($elements->evaluate('normalize-space('.$settings.')'))->toBe('Profile Security Appearance');
+    foreach (['account', 'connection'] as $section) {
+        $response->assertDontSee(route('portal.section', $section), false);
+        $this->get(route('portal.section', $section))->assertForbidden();
+    }
+});
 
 test('consumers can read FAQs on a dedicated page instead of the support page', function () {
     $consumer = Consumer::factory()->create();
